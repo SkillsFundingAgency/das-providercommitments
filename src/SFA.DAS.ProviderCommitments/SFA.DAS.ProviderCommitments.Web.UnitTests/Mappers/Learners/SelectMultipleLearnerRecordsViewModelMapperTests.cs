@@ -1,4 +1,5 @@
-﻿using System.Linq;
+﻿using System.Collections.Generic;
+using System.Linq;
 using FluentValidation;
 using FluentValidation.Results;
 using SFA.DAS.ProviderCommitments.Infrastructure.OuterApi.Requests.Ilr;
@@ -7,6 +8,7 @@ using SFA.DAS.ProviderCommitments.Interfaces;
 using SFA.DAS.ProviderCommitments.Web.Mappers.Learners;
 using SFA.DAS.ProviderCommitments.Web.Models.Cohort;
 using SFA.DAS.ProviderCommitments.Web.Services.Cache;
+using CommonEmployerType = SFA.DAS.Common.Domain.Types.ApprenticeshipEmployerType;
 
 namespace SFA.DAS.ProviderCommitments.Web.UnitTests.Mappers.Learners;
 
@@ -118,5 +120,72 @@ public class SelectMultipleLearnerRecordsViewModelMapperTests
 
         var expected = _apiResponse.Learners.Select(x => (LearnerSummary)x).ToList();
         result.Learners.Should().BeEquivalentTo(expected);
+    }
+
+    [Test]
+    public async Task Then_Ulns_Already_In_The_Cohort_Are_Excluded_Along_With_Selected_Learners()
+    {
+        _cacheItem.UlnsInCohort = new List<long> { 1000000001, 1000000002 };
+        _cacheItem.SelectedLearners = new List<LearnerSummary> { new() { Uln = 1000000003 } };
+
+        await _mapper.Map(_request);
+
+        _outerApiService.Verify(x => x.GetLearnerDetailsForProvider(_cacheItem.ProviderId,
+            It.Is<SelectLearnersRequest>(r => r.ExcludeUlns.SequenceEqual(new long[] { 1000000001, 1000000002, 1000000003 }))), Times.Once);
+    }
+
+    [TestCase(444L, true)]
+    [TestCase(null, false)]
+    public async Task Then_IsFundsTransfer_Is_Set_From_The_Transfer_Sender(long? transferSenderAccountId, bool expected)
+    {
+        _cacheItem.TransferSenderAccountId = transferSenderAccountId;
+
+        var result = await _mapper.Map(_request);
+
+        result.IsFundsTransfer.Should().Be(expected);
+        _outerApiService.Verify(x => x.GetLearnerDetailsForProvider(_cacheItem.ProviderId,
+            It.Is<SelectLearnersRequest>(r => r.IsFundsTransfer == expected)), Times.Once);
+    }
+
+    [TestCase(0, 100)]
+    [TestCase(30, 70)]
+    [TestCase(100, 0)]
+    [TestCase(120, 0)]
+    public async Task Then_Levy_Employer_Can_Select_Up_To_100_Less_The_Learners_Already_In_The_Cohort(int cohortCount, int expectedMax)
+    {
+        _cacheItem.LevyStatus = CommonEmployerType.Levy;
+        _cacheItem.UlnsInCohort = Enumerable.Range(1, cohortCount).Select(x => (long)x).ToList();
+
+        var result = await _mapper.Map(_request);
+
+        result.MaxSelectableLearners.Should().Be(expectedMax);
+        _outerApiService.Verify(x => x.GetAccountFundingOptions(It.IsAny<long>()), Times.Never);
+    }
+
+    [Test]
+    public async Task Then_NonLevy_Employer_Without_Transfer_Is_Limited_By_Remaining_Reservations()
+    {
+        _cacheItem.LevyStatus = CommonEmployerType.NonLevy;
+        _cacheItem.TransferSenderAccountId = null;
+        _cacheItem.UlnsInCohort = new List<long> { 1, 2 };
+
+        var result = await _mapper.Map(_request);
+
+        result.MaxSelectableLearners.Should().Be(5);
+        _outerApiService.Verify(x => x.GetAccountFundingOptions(_cacheItem.AccountId), Times.Once);
+    }
+
+    [TestCase(0, 100)]
+    [TestCase(40, 60)]
+    public async Task Then_NonLevy_Employer_With_Transfer_Is_Not_Limited_By_Reservations(int cohortCount, int expectedMax)
+    {
+        _cacheItem.LevyStatus = CommonEmployerType.NonLevy;
+        _cacheItem.TransferSenderAccountId = 444;
+        _cacheItem.UlnsInCohort = Enumerable.Range(1, cohortCount).Select(x => (long)x).ToList();
+
+        var result = await _mapper.Map(_request);
+
+        result.MaxSelectableLearners.Should().Be(expectedMax);
+        _outerApiService.Verify(x => x.GetAccountFundingOptions(It.IsAny<long>()), Times.Never);
     }
 }

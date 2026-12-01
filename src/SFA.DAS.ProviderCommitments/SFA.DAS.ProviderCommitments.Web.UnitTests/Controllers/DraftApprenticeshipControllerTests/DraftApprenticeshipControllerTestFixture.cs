@@ -764,6 +764,20 @@ public class DraftApprenticeshipControllerTestFixture
         return this;
     }
 
+    public DraftApprenticeshipControllerTestFixture VerifyRedirectedToSelectMultipleLearnerRecordsAddToExistingCohort(bool useLearnerData)
+    {
+        var redirectResult = _actionResult.VerifyReturnsRedirectToActionResult()
+            .WithActionName("SelectMultipleLearnerRecordsAddToExistingCohort");
+        redirectResult.ControllerName.Should().Be("Learner");
+
+        var request = redirectResult.RouteValues;
+        request.Should().Contain("ProviderId", _selectAddAnotherApprenticeshipJourneyViewModel.ProviderId);
+        request.Should().Contain("CohortReference", _selectAddAnotherApprenticeshipJourneyViewModel.CohortReference);
+        request.Should().Contain("AccountLegalEntityHashedId", _selectAddAnotherApprenticeshipJourneyViewModel.AccountLegalEntityHashedId);
+        request.Should().Contain("UseLearnerData", useLearnerData);
+        return this;
+    }
+
     public DraftApprenticeshipControllerTestFixture VerifyRouteValueContainsUseLearnerDataAs(bool useLearnerData)
     {
         var redirectResult = _actionResult as RedirectToActionResult;
