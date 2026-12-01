@@ -12,5 +12,4 @@ public class SelectMultipleAddDraftApprenticeshipsApimRequest : ApimSaveDataRequ
     public long? CohortId { get; set; }
     public long? TransferSenderAccountId { get; set; }
     public string CohortReference { get; set; }
-    public string EncodedPledgeApplicationId { get; set; }
 }

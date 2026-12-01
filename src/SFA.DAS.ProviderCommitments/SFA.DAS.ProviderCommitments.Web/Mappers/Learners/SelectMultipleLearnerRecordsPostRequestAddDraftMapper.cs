@@ -37,7 +37,6 @@ public class SelectMultipleLearnerRecordsPostRequestAddDraftMapper(IOuterApiServ
         apiRequest.TransferSenderAccountId = cacheItem.TransferSenderAccountId;
         apiRequest.CohortId = cacheItem.CohortId;
         apiRequest.CohortReference = cacheItem.CohortReference;
-        apiRequest.EncodedPledgeApplicationId = cacheItem.EncodedPledgeApplicationId;
 
         return await client.SelectMultipleAddDraftApprenticeshipsRequest(apiRequest);
     }

@@ -24,12 +24,17 @@ public class SelectMultipleLearnerRecordsAddToExistingCohortMapper(
         {
             throw new UnauthorizedAccessException($"Failed to decode '{RouteValueKeys.CohortReference}' value '{source.CohortReference}' using encoding type '{EncodingType.CohortReference}'");
         }
-        
+
+        if (!encodingService.TryDecode(source.AccountLegalEntityHashedId, EncodingType.PublicAccountLegalEntityId, out var accountLegalEntityId))
+        {
+            throw new UnauthorizedAccessException($"Failed to decode AccountLegalEntityHashedId value '{source.AccountLegalEntityHashedId}' using encoding type '{EncodingType.PublicAccountLegalEntityId}'");
+        }
+
         var cohortDetails = await outerApiClient.Get<GetCohortDetailsResponse>(new GetCohortDetailsRequest(source.ProviderId, cohortId));
         var ulnsInCohort = cohortDetails.DraftApprenticeships
             .Select(x => x.Uln)
-            .Where(uln => !string.IsNullOrWhiteSpace(uln))
             .Distinct()
+            .Where(uln => long.TryParse(uln, out _))
             .Select(long.Parse)
             .ToList();
 
@@ -42,11 +47,10 @@ public class SelectMultipleLearnerRecordsAddToExistingCohortMapper(
             UseLearnerData = source.UseLearnerData,
             EmployerAccountName = cohortDetails.LegalEntityName,
             LevyStatus = cohortDetails.LevyStatus.ToString().ToEnum<CommonApprenticeshipEmployerType>(),
-            AccountLegalEntityId = encodingService.Decode(source.AccountLegalEntityHashedId, EncodingType.PublicAccountLegalEntityId),
+            AccountLegalEntityId = accountLegalEntityId,
             AccountId = cohortDetails.AccountId,
             UlnsInCohort = ulnsInCohort,
-            TransferSenderAccountId = cohortDetails.TransferSenderId,
-            EncodedPledgeApplicationId = source.EncodedPledgeApplicationId
+            TransferSenderAccountId = cohortDetails.TransferSenderId
         };
 
         await cacheStorage.SaveToCache(cacheItem.Key.ToString(), cacheItem, 1);
