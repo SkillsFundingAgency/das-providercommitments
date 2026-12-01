@@ -783,6 +783,44 @@ public class ApprenticeController(
         return View(viewModel);
     }
 
+    [Route("change-history", Name = RouteNames.ApprenticesChangeHistory)]
+    [HttpPost]
+    public async Task<IActionResult> PostAllChangeHistory(GetAllChangeHistoryListViewModel model)
+    {
+        model.CacheKey = await ResolveChangeHistoryCacheKey(model.CacheKey);
+
+        await SaveChangeHistoryFiltersToCache(model);
+
+        return RedirectToRoute(RouteNames.ApprenticesChangeHistory, new { model.ProviderId, CacheKey = model.CacheKey, PageNumber = 1 });
+    }
+
+    private async Task SaveChangeHistoryFiltersToCache(GetAllChangeHistoryListViewModel model)
+    {
+        var cacheItem = new GetAllChangeHistoryListCache
+        {
+            SearchTerm = model.SearchTerm,
+            ByAccountId = model.ByAccountId,
+            ByChangeType = model.ByChangeType,
+            CacheKey = model.CacheKey.Value,
+        };
+
+        await cacheStorage.SaveToCache(model.CacheKey.ToString(), cacheItem, TimeSpan.FromMinutes(30));
+    }
+
+    private async Task<Guid> ResolveChangeHistoryCacheKey(Guid? cacheKey)
+    {
+        if (cacheKey.HasValue)
+        {
+            var existingCacheItem = await cacheStorage.SafeRetrieveFromCache<GetAllChangeHistoryListCache>(cacheKey.ToString());
+            if (existingCacheItem != null)
+            {
+                return cacheKey.Value;
+            }
+        }
+
+        return Guid.NewGuid();
+    }
+
     private async Task ValidateChangeOfEmployerOverlap(TrainingDatesViewModel model)
     {
         var apimRequest = await modelMapper.Map<ValidateChangeOfEmployerOverlapApimRequest>(model);

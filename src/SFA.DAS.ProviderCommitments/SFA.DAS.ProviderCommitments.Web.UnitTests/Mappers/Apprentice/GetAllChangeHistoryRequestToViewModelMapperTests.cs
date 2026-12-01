@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Linq;
+using System.Net;
 using SFA.DAS.Encoding;
 using SFA.DAS.ProviderCommitments.Enums;
 using SFA.DAS.ProviderCommitments.Infrastructure.OuterApi.Requests.Apprentices;
@@ -20,6 +21,7 @@ public class GetAllChangeHistoryRequestToViewModelMapperTests
 
     private Mock<IApprovalsOuterApiClient> _mockApprovalsApiClient;
     private Mock<IEncodingService> _encodingService;
+    private Mock<ICacheStorageService> _mockCacheStorage;
     private GetAllChangeHistoryRequestToViewModelMapper _mapper;
 
     [SetUp]
@@ -38,7 +40,9 @@ public class GetAllChangeHistoryRequestToViewModelMapperTests
             .Setup(c => c.GetAllChangeHistory(It.IsAny<GetAllChangeHistoryApiRequest>()))
             .ReturnsAsync(_getAllChangeHistoryResponse);
 
-        _mapper = new GetAllChangeHistoryRequestToViewModelMapper(_mockApprovalsApiClient.Object);
+        _mockCacheStorage = new Mock<ICacheStorageService>();
+
+        _mapper = new GetAllChangeHistoryRequestToViewModelMapper(_mockApprovalsApiClient.Object, _mockCacheStorage.Object);
     }
 
     [Test]
@@ -173,5 +177,123 @@ public class GetAllChangeHistoryRequestToViewModelMapperTests
         var viewModel = await _mapper.Map(_request);
 
         viewModel.ChangeHistory.Should().BeEmpty();
+    }
+
+    [Test]
+    public async Task Then_CacheIsNotReadWhenCacheKeyIsNull()
+    {
+        _request.CacheKey = null;
+
+        await _mapper.Map(_request);
+
+        _mockCacheStorage.Verify(c => c.SafeRetrieveFromCache<GetAllChangeHistoryListCache>(It.IsAny<string>()), Times.Never);
+    }
+
+    [Test]
+    public async Task Then_CacheIsReadUsingCacheKey()
+    {
+        var cacheKey = Guid.NewGuid();
+        _request.CacheKey = cacheKey;
+
+        await _mapper.Map(_request);
+
+        _mockCacheStorage.Verify(c => c.SafeRetrieveFromCache<GetAllChangeHistoryListCache>(cacheKey.ToString()), Times.Once);
+    }
+
+    [Test]
+    public async Task Then_CacheFiltersAreMappedToViewModel()
+    {
+        var cacheKey = Guid.NewGuid();
+        _request.CacheKey = cacheKey;
+        var cacheItem = new GetAllChangeHistoryListCache
+        {
+            SearchTerm = "searchTerm",
+            ByAccountId = 123,
+            ByChangeType = LearningChangeType.ManualUpdate,
+            CacheKey = cacheKey
+        };
+        _mockCacheStorage
+            .Setup(c => c.SafeRetrieveFromCache<GetAllChangeHistoryListCache>(cacheKey.ToString()))
+            .ReturnsAsync(cacheItem);
+
+        var viewModel = await _mapper.Map(_request);
+
+        viewModel.SearchTerm.Should().Be(cacheItem.SearchTerm);
+        viewModel.ByAccountId.Should().Be(cacheItem.ByAccountId);
+        viewModel.ByChangeType.Should().Be(cacheItem.ByChangeType);
+    }
+
+    [Test]
+    public async Task Then_CacheFiltersArePassedToApiRequest()
+    {
+        var cacheKey = Guid.NewGuid();
+        _request.CacheKey = cacheKey;
+        var cacheItem = new GetAllChangeHistoryListCache
+        {
+            SearchTerm = "searchTerm",
+            ByAccountId = 123,
+            ByChangeType = LearningChangeType.ManualUpdate,
+            CacheKey = cacheKey
+        };
+        _mockCacheStorage
+            .Setup(c => c.SafeRetrieveFromCache<GetAllChangeHistoryListCache>(cacheKey.ToString()))
+            .ReturnsAsync(cacheItem);
+
+        await _mapper.Map(_request);
+
+        _mockApprovalsApiClient.Verify(c => c.GetAllChangeHistory(It.Is<GetAllChangeHistoryApiRequest>(r =>
+            r.SearchTerm == WebUtility.UrlEncode(cacheItem.SearchTerm) &&
+            r.ByAccountId == cacheItem.ByAccountId &&
+            r.ByChangeType == cacheItem.ByChangeType)), Times.Once);
+    }
+
+    [Test]
+    public async Task Then_FiltersAreEmptyWhenCacheItemIsNotFound()
+    {
+        _request.CacheKey = Guid.NewGuid();
+        _mockCacheStorage
+            .Setup(c => c.SafeRetrieveFromCache<GetAllChangeHistoryListCache>(It.IsAny<string>()))
+            .ReturnsAsync((GetAllChangeHistoryListCache)null);
+
+        var viewModel = await _mapper.Map(_request);
+
+        viewModel.SearchTerm.Should().BeNull();
+        viewModel.ByAccountId.Should().BeNull();
+        viewModel.ByChangeType.Should().BeNull();
+    }
+
+    [Test]
+    public async Task Then_CacheKeyIsMappedToViewModel()
+    {
+        var cacheKey = Guid.NewGuid();
+        _request.CacheKey = cacheKey;
+
+        var viewModel = await _mapper.Map(_request);
+
+        viewModel.CacheKey.Should().Be(cacheKey);
+    }
+
+    [Test]
+    public async Task Then_CacheKeyIsNullInViewModelWhenNotProvided()
+    {
+        _request.CacheKey = null;
+
+        var viewModel = await _mapper.Map(_request);
+
+        viewModel.CacheKey.Should().BeNull();
+    }
+
+    [Test]
+    public async Task Then_CacheKeyIsMappedToViewModelWhenCacheItemIsNotFound()
+    {
+        var cacheKey = Guid.NewGuid();
+        _request.CacheKey = cacheKey;
+        _mockCacheStorage
+            .Setup(c => c.SafeRetrieveFromCache<GetAllChangeHistoryListCache>(cacheKey.ToString()))
+            .ReturnsAsync((GetAllChangeHistoryListCache)null);
+
+        var viewModel = await _mapper.Map(_request);
+
+        viewModel.CacheKey.Should().Be(cacheKey);
     }
 }

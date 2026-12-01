@@ -5,10 +5,76 @@
 @model SFA.DAS.ProviderCommitments.Web.Models.Apprentice.GetAllChangeHistoryListViewModel
 
 @{
-    ViewBag.GaData.Vpv = "/apprentices";
+    ViewBag.GaData.Vpv = "/apprentices/change-history";
 }
 
 <h1 class="govuk-heading-xl">Learner change history</h1>
+
+<form method="post">
+    <div class="govuk-grid-row">
+        <div class="govuk-grid-column-two-thirds">
+            <div class="govuk-form-group">
+                <label for="searchTerm" class="govuk-label">Search by unique learner number (ULN)</label>
+                <div class="das-search-form__group">
+                    <input class="govuk-input das-search-form__input" id="searchTerm" name="searchTerm" type="text" value="@Model.SearchTerm">
+                    <div class="das-search-form__button-wrap">
+                        <button class="govuk-button das-search-form__button" type="submit">Search</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="govuk-grid-row">
+        <div class="govuk-grid-column-full">
+            <div class="das-pane govuk-!-margin-bottom-3">
+                <div class="govuk-grid-row">
+                    <div class="govuk-grid-column-one-third">
+                        <div class="govuk-form-group">
+                            <label class="govuk-label" for="ByAccountId">Employer</label>
+                            <select class="govuk-select govuk-!-width-full" id="ByAccountId" name="ByAccountId">
+                                <option label="All" aria-label="All employers" value="">All</option>
+                                @foreach (var employer in Model.EmployersToFilterBy)
+                                {
+                                    if (employer.AccountId == Model.ByAccountId)
+                                    {
+                                        <option label="@employer.EmployerName" value="@employer.AccountId" selected="selected">@employer.EmployerName</option>
+                                    }
+                                    else
+                                    {
+                                        <option label="@employer.EmployerName" value="@employer.AccountId">@employer.EmployerName</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+                    </div>
+                    <div class="govuk-grid-column-one-third">
+                        <div class="govuk-form-group">
+                            <label class="govuk-label" for="ByChangeType">Decision</label>
+                            <select class="govuk-select govuk-!-width-full" id="ByChangeType" name="ByChangeType">
+                                <option label="All" aria-label="All decisions" value="">All</option>
+                                @foreach (var changeType in Model.ChangeTypesToFilterBy)
+                                {
+                                    var description = changeType.GetDescription();
+                                    if (changeType == Model.ByChangeType)
+                                    {
+                                        <option label="@description" value="@changeType" selected="selected">@description</option>
+                                    }
+                                    else
+                                    {
+                                        <option label="@description" value="@changeType">@description</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="govuk-button govuk-!-margin-0" type="submit">Apply filters</button>
+            </div>
+        </div>
+    </div>
+</form>
 
 @if (Model.AvailableFrom.HasValue)
 {
