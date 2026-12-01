@@ -777,7 +777,7 @@ public class ApprenticeController(
 
         if (viewModel.IsPageOutOfRange)
         {
-            return RedirectToRoute(RouteNames.ApprenticesChangeHistory, new { request.ProviderId, PageNumber = viewModel.TotalPages });
+            return RedirectToRoute(RouteNames.ApprenticesChangeHistory, new { request.ProviderId, CacheKey = request.CacheKey, PageNumber = viewModel.TotalPages });
         }
 
         return View(viewModel);

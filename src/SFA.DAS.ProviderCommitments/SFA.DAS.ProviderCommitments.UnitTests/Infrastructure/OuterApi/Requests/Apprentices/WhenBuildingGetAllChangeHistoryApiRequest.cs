@@ -1,9 +1,9 @@
+using System.Net;
 using AutoFixture.NUnit3;
 using FluentAssertions;
 using NUnit.Framework;
 using SFA.DAS.ProviderCommitments.Enums;
 using SFA.DAS.ProviderCommitments.Infrastructure.OuterApi.Requests.Apprentices;
-using System.Net;
 
 namespace SFA.DAS.ProviderCommitments.UnitTests.Infrastructure.OuterApi.Requests.Apprentices;
 

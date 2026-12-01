@@ -1,4 +1,5 @@
-﻿using SFA.DAS.CommitmentsV2.Api.Client;
+﻿using System;
+using SFA.DAS.CommitmentsV2.Api.Client;
 using SFA.DAS.CommitmentsV2.Shared.Interfaces;
 using SFA.DAS.ProviderCommitments.Interfaces;
 using SFA.DAS.ProviderCommitments.Web.Controllers;
@@ -40,6 +41,18 @@ public class WhenGettingAllChangeHistory
         var redirect = result.Should().BeOfType<RedirectToRouteResult>().Subject;
         redirect.RouteName.Should().Be(RouteNames.ApprenticesChangeHistory);
         redirect.RouteValues["PageNumber"].Should().Be(3);
+    }
+
+    [Test]
+    public async Task ThenRedirectPreservesCacheKeyWhenPageIsOutOfRange()
+    {
+        var cacheKey = Guid.NewGuid();
+        _fixture.WithPage(pageNumber: 5, totalCount: 120).WithCacheKey(cacheKey);
+
+        var result = await _fixture.GetAllChangeHistoryResult();
+
+        var redirect = result.Should().BeOfType<RedirectToRouteResult>().Subject;
+        redirect.RouteValues["CacheKey"].Should().Be(cacheKey);
     }
 
     [TestCase(3, 120)]
@@ -88,10 +101,17 @@ public class WhenGettingAllChangeHistoryFixture
         return result as ViewResult;
     }
 
-    public void WithPage(int pageNumber, int totalCount)
+    public WhenGettingAllChangeHistoryFixture WithPage(int pageNumber, int totalCount)
     {
         _viewModel.PageNumber = pageNumber;
         _viewModel.TotalCount = totalCount;
+        return this;
+    }
+
+    public WhenGettingAllChangeHistoryFixture WithCacheKey(Guid cacheKey)
+    {
+        _request.CacheKey = cacheKey;
+        return this;
     }
 
     public Task<IActionResult> GetAllChangeHistoryResult() => _controller.GetAllChangeHistory(_request);

@@ -13,7 +13,7 @@ public enum LearningChangeType : byte
     [Description("Approved")]
     EmployerApproved = 2,
 
-    [Description("Declined")]
+    [Description("Employer Declined")]
     EmployerRejected = 3,
 
     [Description("Manual update")]
