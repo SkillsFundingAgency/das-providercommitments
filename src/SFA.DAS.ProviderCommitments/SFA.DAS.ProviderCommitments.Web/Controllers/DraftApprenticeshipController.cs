@@ -97,7 +97,8 @@ namespace SFA.DAS.ProviderCommitments.Web.Controllers
         [Authorize(Policy = nameof(PolicyNames.HasContributorOrAbovePermission))]
         public ActionResult AddAnotherSelectMethod(SelectAddAnotherDraftApprenticeshipJourneyViewModel model, [FromServices] IConfiguration configuration)
         {
-            if (configuration.GetValue<bool>("ILRFeaturesEnabled") && configuration.GetValue<bool>("ILRSelectMultipleFeatureEnabled"))
+            if (model.Selection == AddAnotherDraftApprenticeshipJourneyOptions.Ilr
+                && configuration.GetValue<bool>("ILRFeaturesEnabled") && configuration.GetValue<bool>("ILRSelectMultipleFeatureEnabled"))
             {
                 var request = new SelectMultipleLearnerRecordsAddToExistingCohortRequest
                 {
