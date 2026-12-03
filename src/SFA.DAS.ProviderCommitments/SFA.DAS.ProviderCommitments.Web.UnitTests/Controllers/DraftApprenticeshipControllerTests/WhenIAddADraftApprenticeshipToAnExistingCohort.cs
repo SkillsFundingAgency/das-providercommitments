@@ -136,6 +136,42 @@ namespace SFA.DAS.ProviderCommitments.Web.UnitTests.Controllers.DraftApprentices
         }
 
         [Test]
+        public void AndWhenSelectMultipleFeatureIsOnThenRedirectToSelectMultipleLearnerRecordsAddToExistingCohort()
+        {
+            _fixture.SetupIlrConfigurationSection(true);
+            _fixture.SetupIlrSelectMultipleConfigurationSection(true);
+
+            _fixture.PostToAddAnotherSelectionMethod(AddAnotherDraftApprenticeshipJourneyOptions.Ilr);
+
+            _fixture.VerifyRedirectedToSelectMultipleLearnerRecordsAddToExistingCohort(true);
+        }
+
+        [Test]
+        public void AndWhenSelectMultipleFeatureIsOnAndManualSelectedThenRedirectToGetReservationId()
+        {
+            _fixture.SetupIlrConfigurationSection(true);
+            _fixture.SetupIlrSelectMultipleConfigurationSection(true);
+
+            _fixture.PostToAddAnotherSelectionMethod(AddAnotherDraftApprenticeshipJourneyOptions.Manual);
+
+            _fixture.VerifyRedirectedToGetReservationIdEndpoint();
+            _fixture.VerifyRouteValueContainsUseLearnerDataAs(false);
+        }
+
+        [TestCase(true, false)]
+        [TestCase(false, true)]
+        [TestCase(false, false)]
+        public void AndWhenSelectMultipleFeatureIsNotFullyEnabledThenRedirectToGetReservationId(bool ilrFeaturesEnabled, bool selectMultipleEnabled)
+        {
+            _fixture.SetupIlrConfigurationSection(ilrFeaturesEnabled);
+            _fixture.SetupIlrSelectMultipleConfigurationSection(selectMultipleEnabled);
+
+            _fixture.PostToAddAnotherSelectionMethod(AddAnotherDraftApprenticeshipJourneyOptions.Ilr);
+
+            _fixture.VerifyRedirectedToGetReservationIdEndpoint();
+        }
+
+        [Test]
         public void AndWhenCallingTheGetReservationIdEndpointRedirectToReservationsPageWithTransferSender()
         {
             _fixture.GetReservationId("ABCD");
