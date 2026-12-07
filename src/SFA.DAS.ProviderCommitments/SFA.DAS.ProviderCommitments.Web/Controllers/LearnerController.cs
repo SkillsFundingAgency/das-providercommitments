@@ -118,6 +118,7 @@ public class LearnerController(IModelMapper modelMapper) : Controller
 
     [HttpGet]
     [Route("add/learners/select-multiple-add-to-existing-cohort", Name = RouteNames.SelectMultipleLearnerRecordsAddToExistingCohort)]
+    [Authorize(Policy = nameof(PolicyNames.AccessCohort))]
     [Authorize(Policy = nameof(PolicyNames.HasContributorOrAbovePermission))]
     public async Task<IActionResult> SelectMultipleLearnerRecordsAddToExistingCohort(SelectMultipleLearnerRecordsAddToExistingCohortRequest request)
     {
