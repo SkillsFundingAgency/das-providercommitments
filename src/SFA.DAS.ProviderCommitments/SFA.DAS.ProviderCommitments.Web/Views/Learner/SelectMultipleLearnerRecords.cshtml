@@ -59,13 +59,13 @@
     <div class="govuk-grid-column-full">
         <h3 class="govuk-heading-m">@Model.SelectedLearnersTitle</h3>
         @Html.ValidationMessageFor(m => m.SelectedLearners, null, new { @class = "govuk-error-message", id = "error-message-" + Html.IdFor(m => m.SelectedLearners) })
-        @if (Model.LevyStatus == ApprenticeshipEmployerType.Levy)
+        @if (Model.LevyStatus == ApprenticeshipEmployerType.Levy || Model.IsFundsTransfer)
         {
             <p class="govuk-body">
                 You can select up to @Model.MaxSelectableLearners learners
             </p>
         }
-        else if (Model.LevyStatus == ApprenticeshipEmployerType.NonLevy && !Model.IsFundsTransfer)
+        else if (Model.LevyStatus == ApprenticeshipEmployerType.NonLevy)
         {
             <p class="govuk-body">
                 You can select up to @Model.MaxSelectableLearners learners based on your employer’s reservation limit
