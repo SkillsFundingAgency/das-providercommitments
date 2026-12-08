@@ -119,6 +119,22 @@
                         </td>
                     </tr>
                 }
+                
+                @if (Model.HiringPaymentStatus.HasValue)
+                {
+                    <tr class="govuk-table__row">
+                        <th scope="row" class="govuk-table__header">Hiring payment</th>
+                        <td id="apprenticeship-hiring-payment" class="govuk-table__cell">
+                            @Model.HiringPaymentStatus.Value.GetDescription()
+                            @if (Model.HiringPaymentStatus.Value == HiringPaymentStatus.PreEmploymentVerificationFailed
+                                || Model.HiringPaymentStatus.Value == HiringPaymentStatus.FirstInstalmentEmploymentVerificationFailed
+                                || Model.HiringPaymentStatus.Value == HiringPaymentStatus.SecondInstalmentEmploymentVerificationFailed)
+                            {
+                                <a class="govuk-link" href="https://apply.apprenticeships.education.gov.uk/Home/ContactUs" target="_blank" rel="noopener noreferrer"> contact us</a>
+                            }
+                        </td>
+                    </tr>
+                }
             </tbody>
         </table>
 

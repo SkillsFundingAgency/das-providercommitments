@@ -1,8 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using FluentAssertions.Execution;
-using SFA.DAS.Apprenticeships.Types;
 using SFA.DAS.CommitmentsV2.Api.Client;
 using SFA.DAS.CommitmentsV2.Api.Types.Responses;
 using SFA.DAS.CommitmentsV2.Types;
@@ -724,6 +722,33 @@ public class DetailsViewModelMapperTests
         _fixture.ApiResponse.Apprenticeship.HasUnacknowledgedDeclinedChanges = true;
         await _fixture.Map();
         _fixture.Result.HasUnacknowledgedDeclinedChanges.Should().BeTrue();
+    }
+
+    [TestCase(1, HiringPaymentStatus.PreEmploymentVerificationInProgress)]
+    [TestCase(2, HiringPaymentStatus.PassedPreEmploymentCheck)]
+    [TestCase(3, HiringPaymentStatus.FailedPreEmploymentCheck)]
+    [TestCase(4, HiringPaymentStatus.EligibleForFirstPayment)]
+    [TestCase(5, HiringPaymentStatus.IneligibleForFirstPayment)]
+    [TestCase(6, HiringPaymentStatus.EligibleForSecondPayment)]
+    [TestCase(7, HiringPaymentStatus.IneligibleForSecondPayment)]
+    [TestCase(8, HiringPaymentStatus.PreEmploymentVerificationFailed)]
+    [TestCase(9, HiringPaymentStatus.FirstInstalmentEmploymentVerificationFailed)]
+    [TestCase(10, HiringPaymentStatus.SecondInstalmentEmploymentVerificationFailed)]
+    public async Task ThenHiringPaymentStatusIsMappedCorrectly(int apiStatus, HiringPaymentStatus expected)
+    {
+        _fixture.ApiResponse.Apprenticeship.HiringPaymentStatus = apiStatus;
+        await _fixture.Map();
+
+        _fixture.Result.HiringPaymentStatus.Should().Be(expected);
+    }
+
+    [Test]
+    public async Task ThenHiringPaymentStatusIsNull_WhenNotPresent()
+    {
+        _fixture.ApiResponse.Apprenticeship.HiringPaymentStatus = null;
+        await _fixture.Map();
+
+        _fixture.Result.HiringPaymentStatus.Should().BeNull();
     }
 
     [Test]
