@@ -29,7 +29,7 @@ public class SelectMultipleLearnerRecordsViewModelMapper(IOuterApiService client
             StartMonth = int.TryParse(cacheItem.StartMonth, out var m) ? m : null,
             StartYear = int.Parse(cacheItem.StartYear),
             CourseCode = cacheItem.CourseCode,
-            ExcludeUlns = cacheItem.UlnsInCohort.Concat(cacheItem.SelectedLearners.Select(x => x.Uln)).ToList(),
+            ExcludeUlns = cacheItem.SelectedLearners.Select(x => x.Uln).ToList(),
             LearningType = cacheItem.LearningType,
             AgreementId = cacheItem.OnlyShowLearnersLinkedToEmployer ? cacheItem.EmployerAccountLegalEntityPublicHashedId : "",
             IsFundsTransfer = cacheItem.TransferSenderAccountId.HasValue
