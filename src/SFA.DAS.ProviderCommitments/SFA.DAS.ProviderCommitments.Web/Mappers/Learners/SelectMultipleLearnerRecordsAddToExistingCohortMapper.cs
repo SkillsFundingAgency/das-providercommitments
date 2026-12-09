@@ -31,12 +31,7 @@ public class SelectMultipleLearnerRecordsAddToExistingCohortMapper(
         }
 
         var cohortDetails = await outerApiClient.Get<GetCohortDetailsResponse>(new GetCohortDetailsRequest(source.ProviderId, cohortId));
-        var ulnsInCohort = cohortDetails.DraftApprenticeships
-            .Select(x => x.Uln)
-            .Distinct()
-            .Where(uln => long.TryParse(uln, out _))
-            .Select(long.Parse)
-            .ToList();
+        var learnersInCohortCount = cohortDetails.DraftApprenticeships.Count();
 
         var cacheItem = new SelectMultipleLearnerRecordsCacheItem(Guid.NewGuid())
         {
@@ -49,7 +44,7 @@ public class SelectMultipleLearnerRecordsAddToExistingCohortMapper(
             LevyStatus = cohortDetails.LevyStatus.ToString().ToEnum<CommonApprenticeshipEmployerType>(),
             AccountLegalEntityId = accountLegalEntityId,
             AccountId = cohortDetails.AccountId,
-            UlnsInCohort = ulnsInCohort,
+            LearnersInCohortCount = learnersInCohortCount,
             TransferSenderAccountId = cohortDetails.TransferSenderId
         };
 

@@ -122,44 +122,27 @@ public class SelectMultipleLearnerRecordsAddToExistingCohortMapperTests
     }
 
     [Test]
-    public async Task Then_Valid_Distinct_Ulns_In_The_Cohort_Are_Cached()
+    public async Task Then_LearnersInCohortCount_Is_Cached_And_Includes_Learners_Added_Manually_Without_ULN()
     {
         _cohortDetails.DraftApprenticeships = new List<DraftApprenticeshipDto>
         {
             new() { Uln = "1000000001" },
             new() { Uln = "1000000002" },
-            new() { Uln = "1000000001" }
-        };
-
-        await _mapper.Map(_request);
-
-        _savedCacheItem.UlnsInCohort.Should().BeEquivalentTo(new List<long> { 1000000001, 1000000002 });
-    }
-
-    [Test]
-    public async Task Then_Blank_Null_And_Malformed_Ulns_Are_Ignored()
-    {
-        _cohortDetails.DraftApprenticeships = new List<DraftApprenticeshipDto>
-        {
-            new() { Uln = null },
             new() { Uln = "" },
-            new() { Uln = "  " },
-            new() { Uln = "NOT-A-NUMBER" },
-            new() { Uln = "1000000003" }
+            new() { Uln = null },
         };
 
         await _mapper.Map(_request);
 
-        _savedCacheItem.UlnsInCohort.Should().BeEquivalentTo(new List<long> { 1000000003 });
+        _savedCacheItem.LearnersInCohortCount.Should().Be(4);
     }
 
     [Test]
-    public async Task Then_No_Ulns_Are_Cached_When_Cohort_Has_No_Draft_Apprenticeships()
+    public async Task Then_LearnersInCohortCount_Is_Zero_When_Cohort_Has_No_Draft_Apprenticeships()
     {
         await _mapper.Map(_request);
 
-        _savedCacheItem.UlnsInCohort.Should().BeEmpty();
-        _savedCacheItem.UlnsInCohort.Count.Should().Be(0);
+        _savedCacheItem.LearnersInCohortCount.Should().Be(0);
     }
 
     [Test]

@@ -63,7 +63,7 @@ public class SelectMultipleLearnerRecordsViewModelMapper(IOuterApiService client
         };
 
         var isFundsTransfer = cacheItem.TransferSenderAccountId.HasValue;
-        var limit = Math.Max(0, 100 - cacheItem.UlnsInCohort.Count);
+        var limit = Math.Max(0, 100 - cacheItem.LearnersInCohortCount);
         var maxSelectableLearners = cacheItem.LevyStatus switch
         {
             ApprenticeshipEmployerType.Levy => limit,

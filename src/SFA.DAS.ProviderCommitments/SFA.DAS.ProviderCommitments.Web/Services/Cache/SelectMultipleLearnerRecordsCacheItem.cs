@@ -35,6 +35,6 @@ public class SelectMultipleLearnerRecordsCacheItem : ICacheModel
     public LearningType? LearningType { get; set; }
     public long AccountId { get; set; }
     public IEnumerable<LearnerDataValidationError> ValidationErrors { get; set; }
-    public List<long> UlnsInCohort { get; set; } = new();
+    public int LearnersInCohortCount { get; set; }
     public bool OnlyShowLearnersLinkedToEmployer { get; set; }
 }

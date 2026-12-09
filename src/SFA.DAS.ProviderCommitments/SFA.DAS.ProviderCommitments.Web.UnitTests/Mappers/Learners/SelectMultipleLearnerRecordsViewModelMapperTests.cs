@@ -122,18 +122,6 @@ public class SelectMultipleLearnerRecordsViewModelMapperTests
         result.Learners.Should().BeEquivalentTo(expected);
     }
 
-    [Test]
-    public async Task Then_Ulns_Already_In_The_Cohort_Are_Excluded_Along_With_Selected_Learners()
-    {
-        _cacheItem.UlnsInCohort = new List<long> { 1000000001, 1000000002 };
-        _cacheItem.SelectedLearners = new List<LearnerSummary> { new() { Uln = 1000000003 } };
-
-        await _mapper.Map(_request);
-
-        _outerApiService.Verify(x => x.GetLearnerDetailsForProvider(_cacheItem.ProviderId,
-            It.Is<SelectLearnersRequest>(r => r.ExcludeUlns.SequenceEqual(new long[] { 1000000001, 1000000002, 1000000003 }))), Times.Once);
-    }
-
     [TestCase(444L, true)]
     [TestCase(null, false)]
     public async Task Then_IsFundsTransfer_Is_Set_From_The_Transfer_Sender(long? transferSenderAccountId, bool expected)
@@ -154,7 +142,7 @@ public class SelectMultipleLearnerRecordsViewModelMapperTests
     public async Task Then_Levy_Employer_Can_Select_Up_To_100_Less_The_Learners_Already_In_The_Cohort(int cohortCount, int expectedMax)
     {
         _cacheItem.LevyStatus = CommonEmployerType.Levy;
-        _cacheItem.UlnsInCohort = Enumerable.Range(1, cohortCount).Select(x => (long)x).ToList();
+        _cacheItem.LearnersInCohortCount = cohortCount;
 
         var result = await _mapper.Map(_request);
 
@@ -167,7 +155,7 @@ public class SelectMultipleLearnerRecordsViewModelMapperTests
     {
         _cacheItem.LevyStatus = CommonEmployerType.NonLevy;
         _cacheItem.TransferSenderAccountId = null;
-        _cacheItem.UlnsInCohort = new List<long> { 1, 2 };
+        _cacheItem.LearnersInCohortCount = 2;
 
         var result = await _mapper.Map(_request);
 
@@ -181,7 +169,7 @@ public class SelectMultipleLearnerRecordsViewModelMapperTests
     {
         _cacheItem.LevyStatus = CommonEmployerType.NonLevy;
         _cacheItem.TransferSenderAccountId = 444;
-        _cacheItem.UlnsInCohort = Enumerable.Range(1, cohortCount).Select(x => (long)x).ToList();
+        _cacheItem.LearnersInCohortCount = cohortCount;
 
         var result = await _mapper.Map(_request);
 
