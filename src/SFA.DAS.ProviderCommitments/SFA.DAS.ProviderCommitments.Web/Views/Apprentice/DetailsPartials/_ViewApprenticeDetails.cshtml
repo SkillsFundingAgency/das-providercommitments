@@ -120,17 +120,15 @@
                     </tr>
                 }
                 
-                @if (Model.HiringPaymentStatus.HasValue)
+                @if (!string.IsNullOrEmpty(Model.HiringPaymentStatusDescription))
                 {
                     <tr class="govuk-table__row">
                         <th scope="row" class="govuk-table__header">Hiring payment</th>
-                        <td id="apprenticeship-hiring-payment" class="govuk-table__cell">
-                            @Model.HiringPaymentStatus.Value.GetDescription()
-                            @if (Model.HiringPaymentStatus.Value == HiringPaymentStatus.PreEmploymentVerificationFailed
-                                || Model.HiringPaymentStatus.Value == HiringPaymentStatus.FirstInstalmentEmploymentVerificationFailed
-                                || Model.HiringPaymentStatus.Value == HiringPaymentStatus.SecondInstalmentEmploymentVerificationFailed)
+                        <td id="hiring-payment-status" class="govuk-table__cell">
+                            @Model.HiringPaymentStatusDescription
+                            @if (Model.ShowHiringPaymentContactUsLink)
                             {
-                                <a class="govuk-link" href="https://apply.apprenticeships.education.gov.uk/Home/ContactUs" target="_blank" rel="noopener noreferrer"> contact us</a>
+                                <a class="govuk-link" href="https://apply.apprenticeships.education.gov.uk/Home/ContactUs" target="_blank" rel="noopener noreferrer">contact us (opens in new tab)</a>
                             }
                         </td>
                     </tr>

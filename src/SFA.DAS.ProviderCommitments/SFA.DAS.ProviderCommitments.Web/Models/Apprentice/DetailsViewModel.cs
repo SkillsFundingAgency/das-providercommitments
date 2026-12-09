@@ -83,6 +83,16 @@ namespace SFA.DAS.ProviderCommitments.Web.Models.Apprentice
         public Common.Domain.Types.LearningType? LearningType { get; set; }
         public HiringPaymentStatus? HiringPaymentStatus { get; set; }
 
+        public string HiringPaymentStatusDescription =>
+            HiringPaymentStatus is { } status && Enum.IsDefined(typeof(HiringPaymentStatus), status)
+                ? status.GetDescription()
+                : string.Empty;
+
+        public bool ShowHiringPaymentContactUsLink =>
+            HiringPaymentStatus is Apprentice.HiringPaymentStatus.PreEmploymentVerificationFailed
+                or Apprentice.HiringPaymentStatus.FirstInstalmentEmploymentVerificationFailed
+                or Apprentice.HiringPaymentStatus.SecondInstalmentEmploymentVerificationFailed;
+        
         public enum DataLockSummaryStatus
         {
             None,
