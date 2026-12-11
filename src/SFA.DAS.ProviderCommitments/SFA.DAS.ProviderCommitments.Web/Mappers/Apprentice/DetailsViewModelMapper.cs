@@ -1,9 +1,7 @@
-using SFA.DAS.Apprenticeships.Types;
 using SFA.DAS.CommitmentsV2.Api.Client;
 using SFA.DAS.CommitmentsV2.Shared.Interfaces;
 using SFA.DAS.CommitmentsV2.Types;
 using SFA.DAS.Encoding;
-using SFA.DAS.ProviderCommitments.Enums;
 using SFA.DAS.ProviderCommitments.Infrastructure.OuterApi;
 using SFA.DAS.ProviderCommitments.Infrastructure.OuterApi.Requests.Apprentices;
 using SFA.DAS.ProviderCommitments.Web.Extensions;
@@ -116,6 +114,7 @@ public class DetailsViewModelMapper(
                 HasUnacknowledgedDeclinedChanges = data.Apprenticeship.HasUnacknowledgedDeclinedChanges,
                 PaymentsPaused = data.PaymentsStatus?.FreezeStatus ?? false,
                 PausedReason = data.PaymentsStatus?.ReasonFrozen,
+                HiringPaymentStatus = (HiringPaymentStatus?)data.Apprenticeship.HiringPaymentStatus
             };
         }
         catch (Exception e)
