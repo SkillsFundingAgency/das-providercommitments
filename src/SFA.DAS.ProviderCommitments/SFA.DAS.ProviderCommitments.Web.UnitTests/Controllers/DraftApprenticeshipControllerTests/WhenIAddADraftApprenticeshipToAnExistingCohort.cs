@@ -123,7 +123,7 @@ namespace SFA.DAS.ProviderCommitments.Web.UnitTests.Controllers.DraftApprentices
         {
             _fixture.SetupUseLearnerData(true);
             var result = _fixture.GotoSelectHowPage();
-            result.VerifyReturnsSelectHowViewModelWithCorrectValues(); 
+            result.VerifyReturnsSelectHowViewModelWithCorrectValues();
         }
 
         [TestCase(AddAnotherDraftApprenticeshipJourneyOptions.Ilr, true)]

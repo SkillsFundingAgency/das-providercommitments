@@ -773,7 +773,6 @@ public class DraftApprenticeshipControllerTestFixture
         var request = redirectResult.RouteValues;
         request.Should().Contain("ProviderId", _selectAddAnotherApprenticeshipJourneyViewModel.ProviderId);
         request.Should().Contain("CohortReference", _selectAddAnotherApprenticeshipJourneyViewModel.CohortReference);
-        request.Should().Contain("AccountLegalEntityHashedId", _selectAddAnotherApprenticeshipJourneyViewModel.AccountLegalEntityHashedId);
         request.Should().Contain("UseLearnerData", useLearnerData);
         return this;
     }

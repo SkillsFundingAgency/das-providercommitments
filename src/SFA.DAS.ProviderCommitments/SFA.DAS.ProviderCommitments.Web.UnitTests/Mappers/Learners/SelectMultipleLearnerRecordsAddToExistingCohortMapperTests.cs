@@ -35,13 +35,13 @@ public class SelectMultipleLearnerRecordsAddToExistingCohortMapperTests
         {
             ProviderId = 10005760,
             CohortReference = CohortReference,
-            AccountLegalEntityHashedId = AccountLegalEntityHashedId,
             UseLearnerData = true
         };
 
         _cohortDetails = new GetCohortDetailsResponse
         {
             AccountId = 333,
+            AccountLegalEntityId = AccountLegalEntityId,
             LegalEntityName = "Employer Ltd",
             LevyStatus = ApiEmployerType.Levy,
             TransferSenderId = 444,
@@ -50,7 +50,10 @@ public class SelectMultipleLearnerRecordsAddToExistingCohortMapperTests
 
         _encodingService = new Mock<IEncodingService>();
         SetupTryDecode(CohortReference, EncodingType.CohortReference, CohortId, true);
-        SetupTryDecode(AccountLegalEntityHashedId, EncodingType.PublicAccountLegalEntityId, AccountLegalEntityId, true);
+
+        _encodingService
+            .Setup(x => x.Encode(AccountLegalEntityId, EncodingType.PublicAccountLegalEntityId))
+            .Returns(AccountLegalEntityHashedId);
 
         _outerApiClient = new Mock<IOuterApiClient>();
         _outerApiClient
@@ -149,18 +152,6 @@ public class SelectMultipleLearnerRecordsAddToExistingCohortMapperTests
     public async Task Then_An_Undecodable_Cohort_Reference_Throws_And_Nothing_Is_Cached()
     {
         SetupTryDecode(CohortReference, EncodingType.CohortReference, 0, false);
-
-        var act = () => _mapper.Map(_request);
-
-        await act.Should().ThrowAsync<UnauthorizedAccessException>();
-        _outerApiClient.Verify(x => x.Get<GetCohortDetailsResponse>(It.IsAny<GetCohortDetailsRequest>()), Times.Never);
-        _cacheStorage.Verify(x => x.SaveToCache(It.IsAny<string>(), It.IsAny<SelectMultipleLearnerRecordsCacheItem>(), It.IsAny<int>()), Times.Never);
-    }
-
-    [Test]
-    public async Task Then_An_Undecodable_AccountLegalEntityHashedId_Throws_And_Nothing_Is_Cached()
-    {
-        SetupTryDecode(AccountLegalEntityHashedId, EncodingType.PublicAccountLegalEntityId, 0, false);
 
         var act = () => _mapper.Map(_request);
 

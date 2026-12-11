@@ -25,11 +25,6 @@ public class SelectMultipleLearnerRecordsAddToExistingCohortMapper(
             throw new UnauthorizedAccessException($"Failed to decode '{RouteValueKeys.CohortReference}' value '{source.CohortReference}' using encoding type '{EncodingType.CohortReference}'");
         }
 
-        if (!encodingService.TryDecode(source.AccountLegalEntityHashedId, EncodingType.PublicAccountLegalEntityId, out var accountLegalEntityId))
-        {
-            throw new UnauthorizedAccessException($"Failed to decode AccountLegalEntityHashedId value '{source.AccountLegalEntityHashedId}' using encoding type '{EncodingType.PublicAccountLegalEntityId}'");
-        }
-
         var cohortDetails = await outerApiClient.Get<GetCohortDetailsResponse>(new GetCohortDetailsRequest(source.ProviderId, cohortId));
         var learnersInCohortCount = cohortDetails.DraftApprenticeships.Count();
 
@@ -38,11 +33,11 @@ public class SelectMultipleLearnerRecordsAddToExistingCohortMapper(
             ProviderId = source.ProviderId,
             CohortId = cohortId,
             CohortReference = source.CohortReference,
-            EmployerAccountLegalEntityPublicHashedId = source.AccountLegalEntityHashedId,
+            EmployerAccountLegalEntityPublicHashedId = encodingService.Encode(cohortDetails.AccountLegalEntityId, EncodingType.PublicAccountLegalEntityId),
             UseLearnerData = source.UseLearnerData,
             EmployerAccountName = cohortDetails.LegalEntityName,
             LevyStatus = cohortDetails.LevyStatus.ToString().ToEnum<CommonApprenticeshipEmployerType>(),
-            AccountLegalEntityId = accountLegalEntityId,
+            AccountLegalEntityId = cohortDetails.AccountLegalEntityId,
             AccountId = cohortDetails.AccountId,
             LearnersInCohortCount = learnersInCohortCount,
             TransferSenderAccountId = cohortDetails.TransferSenderId

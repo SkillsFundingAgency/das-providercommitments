@@ -6,6 +6,5 @@ public class SelectMultipleLearnerRecordsAddToExistingCohortRequest : IAuthoriza
 {
     public long ProviderId { get; set; }
     public string CohortReference { get; set; }
-    public string AccountLegalEntityHashedId { get; set; }
     public bool UseLearnerData { get; set; }
 }
