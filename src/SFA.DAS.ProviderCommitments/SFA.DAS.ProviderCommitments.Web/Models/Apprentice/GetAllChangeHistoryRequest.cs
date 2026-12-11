@@ -6,4 +6,7 @@ public class GetAllChangeHistoryRequest : IAuthorizationContextModel
 {
     [FromRoute]
     public long ProviderId { get; set; }
+
+    public int PageNumber { get; set; } = 1;
+    public Guid? CacheKey { get; set; } 
 }
