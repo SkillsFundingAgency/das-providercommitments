@@ -1,7 +1,6 @@
-using SFA.DAS.Apprenticeships.Types;
+using System.ComponentModel;
 using SFA.DAS.CommitmentsV2.Shared.Extensions;
 using SFA.DAS.CommitmentsV2.Types;
-using SFA.DAS.ProviderCommitments.Enums;
 using SFA.DAS.ProviderCommitments.Web.ModelBinding;
 
 namespace SFA.DAS.ProviderCommitments.Web.Models.Apprentice
@@ -82,7 +81,18 @@ namespace SFA.DAS.ProviderCommitments.Web.Models.Apprentice
         public bool HasMultipleDeliveryModelOptions { get; set; }
         public string EmploymentStatus { get; set; }
         public Common.Domain.Types.LearningType? LearningType { get; set; }
+        public HiringPaymentStatus? HiringPaymentStatus { get; set; }
 
+        public string HiringPaymentStatusDescription =>
+            HiringPaymentStatus is { } status && Enum.IsDefined(typeof(HiringPaymentStatus), status)
+                ? status.GetDescription()
+                : string.Empty;
+
+        public bool ShowHiringPaymentContactUsLink =>
+            HiringPaymentStatus is Apprentice.HiringPaymentStatus.PreEmploymentVerificationFailed
+                or Apprentice.HiringPaymentStatus.FirstInstalmentEmploymentVerificationFailed
+                or Apprentice.HiringPaymentStatus.SecondInstalmentEmploymentVerificationFailed;
+        
         public enum DataLockSummaryStatus
         {
             None,
@@ -111,5 +121,29 @@ namespace SFA.DAS.ProviderCommitments.Web.Models.Apprentice
         public DateTime ToDate { get; set; }
         public string HashedApprenticeshipId { get; set; }
         public bool ShowLink { get; set; }
+    }
+
+    public enum HiringPaymentStatus : short
+    {
+        [Description("Checking apprentice is a new employee")]
+        PreEmploymentVerificationInProgress = 1,
+        [Description("Checking apprentice is a new employee")]
+        PassedPreEmploymentCheck = 2,
+        [Description("Not eligible: not a new employee")]
+        FailedPreEmploymentCheck = 3,
+        [Description("Eligible for first payment")]
+        EligibleForFirstPayment = 4,
+        [Description("Not eligible: not employed")]
+        IneligibleForFirstPayment = 5,
+        [Description("Eligible for second payment")]
+        EligibleForSecondPayment = 6,
+        [Description("Not eligible for second payment")]
+        IneligibleForSecondPayment = 7,
+        [Description("Could not complete pre-employment checks:")]
+        PreEmploymentVerificationFailed = 8,
+        [Description("Could not complete employment checks:")]
+        FirstInstalmentEmploymentVerificationFailed = 9,
+        [Description("Could not complete employment checks:")]
+        SecondInstalmentEmploymentVerificationFailed = 10
     }
 }
