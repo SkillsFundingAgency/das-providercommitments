@@ -104,7 +104,7 @@ namespace SFA.DAS.ProviderCommitments.Web.Controllers
                 {
                     ProviderId = model.ProviderId,
                     CohortReference = model.CohortReference,
-                    UseLearnerData = (model.Selection == AddAnotherDraftApprenticeshipJourneyOptions.Ilr)
+                    UseLearnerData = true
                 };
                 return RedirectToAction("SelectMultipleLearnerRecordsAddToExistingCohort", "Learner", request);
             }
