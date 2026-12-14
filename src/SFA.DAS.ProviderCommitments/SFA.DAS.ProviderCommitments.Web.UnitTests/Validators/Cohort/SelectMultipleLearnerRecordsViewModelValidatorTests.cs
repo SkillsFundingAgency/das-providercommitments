@@ -110,4 +110,88 @@ public class SelectMultipleLearnerRecordsViewModelValidatorTests
             .Should()
             .Be("You’ve reached your reservation limit. Remove learners from the list or go to Manage funding to delete reservations you’re not using.");
     }
+
+    [TestCase(ApprenticeshipEmployerType.Levy, 99, 100, true)]
+    [TestCase(ApprenticeshipEmployerType.Levy, 100, 100, true)]
+    [TestCase(ApprenticeshipEmployerType.Levy, 101, 100, false)]
+    [TestCase(ApprenticeshipEmployerType.NonLevy, 99, 100, true)]
+    [TestCase(ApprenticeshipEmployerType.NonLevy, 100, 100, true)]
+    [TestCase(ApprenticeshipEmployerType.NonLevy, 101, 100, false)]
+    public void ThenSelectedLearnersCountIsValidated_ForFundsTransfer(
+        ApprenticeshipEmployerType levyStatus,
+        int selectedLearnersCount,
+        int maxSelectableLearners,
+        bool expectedValid)
+    {
+        var request = new SelectMultipleLearnerRecordsViewModel
+        {
+            MaxSelectableLearners = maxSelectableLearners,
+            SelectedLearners = Enumerable
+                .Range(1, selectedLearnersCount)
+                .Select(_ => new LearnerSummary())
+                .ToList(),
+            LevyStatus = levyStatus,
+            IsFundsTransfer = true
+        };
+
+        var validator = new SelectMultipleLearnerRecordsViewModelValidator();
+        var result = validator.Validate(request);
+
+        result.Errors
+            .All(x => x.PropertyName != nameof(request.SelectedLearners))
+            .Should()
+            .Be(expectedValid);
+    }
+
+    [TestCase(ApprenticeshipEmployerType.Levy)]
+    [TestCase(ApprenticeshipEmployerType.NonLevy)]
+    public void ThenValidationMessageContainsMaxSelectableLearners_ForFundsTransfer(ApprenticeshipEmployerType levyStatus)
+    {
+        var request = new SelectMultipleLearnerRecordsViewModel
+        {
+            MaxSelectableLearners = 2,
+            SelectedLearners =
+            [
+                new LearnerSummary(),
+                new LearnerSummary(),
+                new LearnerSummary()
+            ],
+            LevyStatus = levyStatus,
+            IsFundsTransfer = true
+        };
+
+        var validator = new SelectMultipleLearnerRecordsViewModelValidator();
+        var result = validator.Validate(request);
+
+        result.Errors
+            .Where(x => x.PropertyName == nameof(request.SelectedLearners))
+            .Select(x => x.ErrorMessage)
+            .Should()
+            .Contain("You can select up to 2 learners. Remove learners to keep adding.");
+    }
+
+    [Test]
+    public void ThenNoReservationLimitMessageIsShown_ForLevyFundsTransfer()
+    {
+        var request = new SelectMultipleLearnerRecordsViewModel
+        {
+            MaxSelectableLearners = 2,
+            SelectedLearners =
+            [
+                new LearnerSummary(),
+                new LearnerSummary(),
+                new LearnerSummary()
+            ],
+            LevyStatus = ApprenticeshipEmployerType.Levy,
+            IsFundsTransfer = true
+        };
+
+        var validator = new SelectMultipleLearnerRecordsViewModelValidator();
+        var result = validator.Validate(request);
+
+        result.Errors
+            .Where(x => x.PropertyName == nameof(request.SelectedLearners))
+            .Should()
+            .ContainSingle();
+    }
 }

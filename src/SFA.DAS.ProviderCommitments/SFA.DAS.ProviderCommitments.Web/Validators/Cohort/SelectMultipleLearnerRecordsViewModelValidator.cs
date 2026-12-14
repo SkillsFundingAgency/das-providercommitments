@@ -7,7 +7,7 @@ public class SelectMultipleLearnerRecordsViewModelValidator : AbstractValidator<
 {
     public SelectMultipleLearnerRecordsViewModelValidator()
     {
-        When(x => x.LevyStatus == ApprenticeshipEmployerType.Levy, () =>
+        When(x => x.LevyStatus == ApprenticeshipEmployerType.Levy || x.IsFundsTransfer, () =>
         {
             RuleFor(x => x.SelectedLearners)
             .Must((model, selectedLearners) =>
