@@ -14,7 +14,7 @@ public class SelectMultipleLearnerRecordsViewModelValidator : AbstractValidator<
                  selectedLearners.Count <= model.MaxSelectableLearners)
             .WithMessage(model => $"You can select up to {model.MaxSelectableLearners} learners. Remove learners to keep adding.");
         });
-        When(x => x.LevyStatus == ApprenticeshipEmployerType.NonLevy, () =>
+        When(x => x.LevyStatus == ApprenticeshipEmployerType.NonLevy && !x.IsFundsTransfer, () =>
         {
             RuleFor(x => x.SelectedLearners)
             .Must((model, selectedLearners) =>

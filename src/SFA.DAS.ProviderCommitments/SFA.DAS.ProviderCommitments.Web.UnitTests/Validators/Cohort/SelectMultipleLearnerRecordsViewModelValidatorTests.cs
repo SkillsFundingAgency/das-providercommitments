@@ -170,8 +170,9 @@ public class SelectMultipleLearnerRecordsViewModelValidatorTests
             .Contain("You can select up to 2 learners. Remove learners to keep adding.");
     }
 
-    [Test]
-    public void ThenNoReservationLimitMessageIsShown_ForLevyFundsTransfer()
+    [TestCase(ApprenticeshipEmployerType.Levy)]
+    [TestCase(ApprenticeshipEmployerType.NonLevy)]
+    public void ThenNoReservationLimitMessageIsShown_ForFundsTransfer(ApprenticeshipEmployerType levyStatus)
     {
         var request = new SelectMultipleLearnerRecordsViewModel
         {
@@ -182,7 +183,7 @@ public class SelectMultipleLearnerRecordsViewModelValidatorTests
                 new LearnerSummary(),
                 new LearnerSummary()
             ],
-            LevyStatus = ApprenticeshipEmployerType.Levy,
+            LevyStatus = levyStatus,
             IsFundsTransfer = true
         };
 
