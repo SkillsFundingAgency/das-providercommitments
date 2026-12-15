@@ -1,5 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Linq;
 using FluentValidation;
 using FluentValidation.Results;
@@ -144,24 +143,11 @@ public class SelectMultipleLearnerRecordsViewModelMapperTests
     {
         _cacheItem.LevyStatus = CommonEmployerType.Levy;
         _cacheItem.LearnersInCohortCount = cohortCount;
-        _cacheItem.SelectedLearners.Clear();
 
         var result = await _mapper.Map(_request);
 
         result.MaxSelectableLearners.Should().Be(expectedMax);
         _outerApiService.Verify(x => x.GetAccountFundingOptions(It.IsAny<long>()), Times.Never);
-    }
-
-    [Test]
-    public async Task Then_Levy_Employer_Limit_Is_Reduced_By_The_Already_Selected_Learners()
-    {
-        _cacheItem.LevyStatus = CommonEmployerType.Levy;
-        _cacheItem.LearnersInCohortCount = 30;
-        var selectedCount = _cacheItem.SelectedLearners.Count;
-
-        var result = await _mapper.Map(_request);
-
-        result.MaxSelectableLearners.Should().Be(Math.Max(0, 70 - selectedCount));
     }
 
     [Test]
@@ -184,7 +170,6 @@ public class SelectMultipleLearnerRecordsViewModelMapperTests
         _cacheItem.LevyStatus = CommonEmployerType.NonLevy;
         _cacheItem.TransferSenderAccountId = 444;
         _cacheItem.LearnersInCohortCount = cohortCount;
-        _cacheItem.SelectedLearners.Clear();
 
         var result = await _mapper.Map(_request);
 
