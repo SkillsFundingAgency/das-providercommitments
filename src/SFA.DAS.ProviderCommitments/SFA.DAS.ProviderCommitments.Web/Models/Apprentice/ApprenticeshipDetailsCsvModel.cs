@@ -4,6 +4,7 @@ using SFA.DAS.CommitmentsV2.Types;
 using SFA.DAS.Encoding;
 using SFA.DAS.ProviderCommitments.Infrastructure.OuterApi.Responses;
 using SFA.DAS.ProviderCommitments.Web.Extensions;
+using Alerts = SFA.DAS.ProviderCommitments.Infrastructure.OuterApi.Types.Alerts;
 
 namespace SFA.DAS.ProviderCommitments.Web.Models.Apprentice
 {
@@ -39,8 +40,8 @@ namespace SFA.DAS.ProviderCommitments.Web.Models.Apprentice
         public string AgreementId { get; private set; }
         [Name("Apprentice confirmation")]
         public string ApprenticeConfirmation { get; private set; }
-        [Name("Status")]
-        public string Status { get ; private set ; }
+        [Name("Learner status")]
+        public string LearnerStatus { get ; private set ; }
         [Name("Alerts")]
         public string Alerts { get ; private set ; }
         [Name("Standard version")]
@@ -58,7 +59,7 @@ namespace SFA.DAS.ProviderCommitments.Web.Models.Apprentice
                 PlannedStartDate = model.StartDate.ToGdsFormatWithoutDay(),
                 PlannedEndDate = model.EndDate.ToGdsFormatWithoutDay(),
                 ApprenticeConfirmation = model.ConfirmationStatus.ToDisplayString(),
-                Status = model.ApprenticeshipStatus.GetDescription(),
+                LearnerStatus = model.ApprenticeshipStatus.GetDescription(),
                 Alerts = GenerateAlerts(model.Alerts),
                 ProviderRef = model.ProviderRef,
                 CohortReference = model.CohortReference,
@@ -75,13 +76,13 @@ namespace SFA.DAS.ProviderCommitments.Web.Models.Apprentice
         {
             var alertString = string.Empty;
 
-            foreach (var alert in alerts)
+            foreach (var alert in alerts ?? [])
             {
                 if (!string.IsNullOrWhiteSpace(alertString))
                 {
                     alertString += "|";
                 }
-                alertString += alert.GetDescription();
+                alertString += alert.ToAlertDisplayText();
             }
 
             return alertString;

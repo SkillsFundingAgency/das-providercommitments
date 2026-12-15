@@ -88,7 +88,7 @@ else
                             </div>
                             <div class="govuk-grid-column-one-third">
                                 <div class="govuk-form-group">
-                                    <label class="govuk-label" for="selectedStatus">Status</label>
+                                    <label class="govuk-label" for="selectedStatus">Learner status</label>
                                     <select class="govuk-select govuk-!-width-full" id="selectedStatus" name="selectedStatus">
                                         <option label="All" aria-label="All statuses" value="">All</option>
                                         @foreach (var status in Model.FilterModel.StatusFilters)
@@ -155,11 +155,11 @@ else
                                         {
                                             if (alert == Model.FilterModel.SelectedAlert)
                                             {
-                                                <option label="@alert.GetDescription()" value="@alert" selected="selected">@alert.GetDescription()</option>
+                                                <option label="@alert.ToAlertDisplayText()" value="@alert" selected="selected">@alert.ToAlertDisplayText()</option>
                                             }
                                             else
                                             {
-                                                <option label="@alert.GetDescription()" value="@alert">@alert.GetDescription()</option>
+                                                <option label="@alert.ToAlertDisplayText()" value="@alert">@alert.ToAlertDisplayText()</option>
                                             }
                                         }
                                     </select>
@@ -333,7 +333,7 @@ else
                         Employment status
                     </th>
                     <th scope="col" class="govuk-table__header">
-                        Status
+                        Learner status
                     </th>
                     <th scope="col" class="govuk-table__header">
                         Alerts
@@ -370,21 +370,29 @@ else
                         <td class="govuk-table__cell" data-label="Employment status">
                             @apprenticeship.EmploymentStatus
                         </td>
-                        <td class="govuk-table__cell" data-label="Status">
+                        <td class="govuk-table__cell" data-label="Learner status">
                             <strong class="govuk-tag @apprenticeship.Status.GetDisplayClass()">
                                 @apprenticeship.Status.GetDescription().ToUpper()
                             </strong>
                         </td>
                         <td class="govuk-table__cell" data-label="Alerts">
-                            @for (var index = 0; index < apprenticeship.Alerts.Count(); index++)
+                            @if (apprenticeship.Alerts.Any())
                             {
-                                <a class="govuk-link" asp-route="@RouteNames.ApprenticeDetail" asp-route-providerId="@Model.ProviderId" asp-route-apprenticeshipHashedId="@apprenticeship.EncodedApprenticeshipId">
-                                    @apprenticeship.Alerts.ElementAt(index)
-                                </a>
-                                @if (index < apprenticeship.Alerts.Count() - 1)
-                                {
-                                    <br />
-                                }
+                                <ul class="govuk-list govuk-!-margin-bottom-0">
+                                    @foreach (var alert in apprenticeship.Alerts)
+                                    {
+                                        var alertRoute = alert.IsIlrChangeInvalid()
+                                            ? RouteNames.InvalidIlrChanges
+                                            : alert.IsChangesDeclined()
+                                                ? RouteNames.DeclinedChanges
+                                                : RouteNames.ApprenticeDetail;
+                                        <li>
+                                            <a class="govuk-link" asp-route="@alertRoute" asp-route-providerId="@Model.ProviderId" asp-route-apprenticeshipHashedId="@apprenticeship.EncodedApprenticeshipId">
+                                                @alert
+                                            </a>
+                                        </li>
+                                    }
+                                </ul>
                             }
                         </td>
                     </tr>
