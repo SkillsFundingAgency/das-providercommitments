@@ -734,6 +734,7 @@ public class DetailsViewModelMapperTests
     [TestCase(8, HiringPaymentStatus.PreEmploymentVerificationFailed)]
     [TestCase(9, HiringPaymentStatus.FirstInstalmentEmploymentVerificationFailed)]
     [TestCase(10, HiringPaymentStatus.SecondInstalmentEmploymentVerificationFailed)]
+    [TestCase(11, HiringPaymentStatus.CheckingEligibilityForSecondPayment)]
     public async Task ThenHiringPaymentStatusIsMappedCorrectly(int apiStatus, HiringPaymentStatus expected)
     {
         _fixture.ApiResponse.Apprenticeship.HiringPaymentStatus = apiStatus;
@@ -749,6 +750,25 @@ public class DetailsViewModelMapperTests
         await _fixture.Map();
 
         _fixture.Result.HiringPaymentStatus.Should().BeNull();
+    }
+
+    [TestCase(1, "Checking apprentice is a new employee")]
+    [TestCase(2, "Checking apprentice is a new employee")]
+    [TestCase(3, "Not eligible: not a new employee")]
+    [TestCase(4, "Eligible for first payment")]
+    [TestCase(5, "Not eligible: not employed")]
+    [TestCase(6, "Eligible for second payment")]
+    [TestCase(7, "Not eligible for second payment: not employed")]
+    [TestCase(8, "Could not complete pre-employment checks:")]
+    [TestCase(9, "Could not complete employment checks:")]
+    [TestCase(10, "Could not complete employment checks:")]
+    [TestCase(11, "Checking eligibility for second payment")]
+    public async Task ThenHiringPaymentStatusDescriptionIsMappedCorrectly(int apiStatus, string expected)
+    {
+        _fixture.ApiResponse.Apprenticeship.HiringPaymentStatus = apiStatus;
+        await _fixture.Map();
+
+        _fixture.Result.HiringPaymentStatusDescription.Should().Be(expected);
     }
 
     [Test]
