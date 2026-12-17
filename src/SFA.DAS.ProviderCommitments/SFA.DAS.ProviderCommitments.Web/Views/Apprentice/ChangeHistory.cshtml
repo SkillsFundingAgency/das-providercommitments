@@ -15,7 +15,7 @@
 @if (autoApprovedChanges)
 {
     <p>
-        This is a list of all the changes made for this learner since @Model.AvailableFrom.ToGdsFormat().
+        This is a list of all the changes made for this learner since @Model.AvailableFrom?.ToGdsFormat().
     </p>
 
     <details class="govuk-details" data-module="govuk-details">
@@ -44,7 +44,7 @@
 else
 {
     <p>
-        The change history shows payments paused or made active on or after @Model.AvailableFrom.ToGdsFormat().
+        The change history shows payments paused or made active on or after @Model.AvailableFrom?.ToGdsFormat().
     </p>
     <p>
         We'll add other types of change, such as changes to learner and training details, in the future.
