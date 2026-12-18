@@ -6,6 +6,7 @@ using SFA.DAS.ProviderCommitments.Infrastructure.OuterApi.Responses;
 using SFA.DAS.ProviderCommitments.Interfaces;
 using SFA.DAS.ProviderCommitments.Web.Mappers.Learners;
 using SFA.DAS.ProviderCommitments.Web.Models.Cohort;
+using SFA.DAS.ProviderCommitments.Web.Services;
 using SFA.DAS.ProviderCommitments.Web.Services.Cache;
 
 namespace SFA.DAS.ProviderCommitments.Web.UnitTests.Mappers.Learners;
@@ -16,6 +17,7 @@ public class SelectMultipleLearnerRecordsViewModelMapperTests
     private SelectMultipleLearnerRecordsViewModelMapper _mapper;
     private Mock<IOuterApiService> _outerApiService;
     private Mock<ICacheStorageService> _cacheStorage;
+    private Mock<ISelectMultipleLearnerRecordsService> _learnerRecordsService;
 
     private SelectMultipleLearnerRecordsRequest _request;
     private SelectMultipleLearnerRecordsCacheItem _cacheItem;
@@ -49,16 +51,9 @@ public class SelectMultipleLearnerRecordsViewModelMapperTests
             .Setup(x => x.RetrieveFromCache<SelectMultipleLearnerRecordsCacheItem>(_request.CacheKey.Value))
             .ReturnsAsync(_cacheItem);
 
-        _outerApiService.Setup(x => x.GetLearnerDetailsForProvider(_cacheItem.ProviderId,
-            It.Is<SelectLearnersRequest>(t => t.AccountLegalEntityId == _cacheItem.AccountLegalEntityId &&
-            t.CohortId == _cacheItem.CohortId &&
-            t.SearchTerm == _cacheItem.SearchTerm &&
-            t.SortColumn == _cacheItem.SortField &&
-            t.SortDescending == _cacheItem.SortDescending &&
-            t.Page == _request.Page &&
-            t.StartMonth == 1 &&
-            t.StartYear == 2025 &&
-            t.CourseCode == _cacheItem.CourseCode)))
+        _learnerRecordsService = new Mock<ISelectMultipleLearnerRecordsService>();
+        _learnerRecordsService
+            .Setup(x => x.GetLearnerDetailsForPage(_cacheItem, _request.Page))
             .ReturnsAsync(_apiResponse);
 
         _outerApiService.Setup(x => x.GetAccountFundingOptions(It.IsAny<long>()))
@@ -69,7 +64,7 @@ public class SelectMultipleLearnerRecordsViewModelMapperTests
         _validator.Setup(x => x.ValidateAsync(It.IsAny<SelectMultipleLearnerRecordsViewModel>(), default))
             .ReturnsAsync(_validationResult);
 
-        _mapper = new SelectMultipleLearnerRecordsViewModelMapper(_outerApiService.Object, _cacheStorage.Object, _validator.Object);
+        _mapper = new SelectMultipleLearnerRecordsViewModelMapper(_outerApiService.Object, _cacheStorage.Object, _learnerRecordsService.Object, _validator.Object);
     }
 
     [Test]
@@ -118,5 +113,15 @@ public class SelectMultipleLearnerRecordsViewModelMapperTests
 
         var expected = _apiResponse.Learners.Select(x => (LearnerSummary)x).ToList();
         result.Learners.Should().BeEquivalentTo(expected);
+    }
+
+    [Test]
+    public async Task Map_CallsGetLearnerDetailsForPageWithCacheItemAndRequestPage()
+    {
+        await _mapper.Map(_request);
+
+        _learnerRecordsService.Verify(x =>
+            x.GetLearnerDetailsForPage(_cacheItem, _request.Page),
+            Times.Once);
     }
 }

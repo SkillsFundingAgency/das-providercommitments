@@ -7,34 +7,19 @@ using SFA.DAS.ProviderCommitments.Infrastructure.OuterApi.Requests.Ilr;
 using SFA.DAS.ProviderCommitments.Interfaces;
 using SFA.DAS.ProviderCommitments.Web.Models.Cohort;
 using SFA.DAS.ProviderCommitments.Web.Models.Learners;
+using SFA.DAS.ProviderCommitments.Web.Services;
 using SFA.DAS.ProviderCommitments.Web.Services.Cache;
 
 namespace SFA.DAS.ProviderCommitments.Web.Mappers.Learners;
 
-public class SelectMultipleLearnerRecordsViewModelMapper(IOuterApiService client, ICacheStorageService cacheStorage, IValidator<SelectMultipleLearnerRecordsViewModel> validator)
+public class SelectMultipleLearnerRecordsViewModelMapper(IOuterApiService client, ICacheStorageService cacheStorage, ISelectMultipleLearnerRecordsService learnerRecordsService, IValidator<SelectMultipleLearnerRecordsViewModel> validator)
     : IMapper<SelectMultipleLearnerRecordsRequest, SelectMultipleLearnerRecordsViewModel>
 {
     public async Task<SelectMultipleLearnerRecordsViewModel> Map(SelectMultipleLearnerRecordsRequest source)
     {
         var cacheItem = await cacheStorage.RetrieveFromCache<SelectMultipleLearnerRecordsCacheItem>(source.CacheKey.Value);
 
-        var learnerRequest = new SelectLearnersRequest()
-        {
-            AccountLegalEntityId = cacheItem.AccountLegalEntityId,
-            CohortId = cacheItem.CohortId,
-            SearchTerm = cacheItem.SearchTerm,
-            SortColumn = cacheItem.SortField,
-            SortDescending = cacheItem.SortDescending,
-            Page = source.Page,
-            StartMonth = int.TryParse(cacheItem.StartMonth, out var m) ? m : null,
-            StartYear = int.Parse(cacheItem.StartYear),
-            CourseCode = cacheItem.CourseCode,
-            ExcludeUlns = cacheItem.SelectedLearners.Select(x => x.Uln).ToList(),
-            LearningType = cacheItem.LearningType,
-            AgreementId = cacheItem.OnlyShowLearnersLinkedToEmployer ? cacheItem.EmployerAccountLegalEntityPublicHashedId : ""
-        };
-
-        var response = await client.GetLearnerDetailsForProvider(cacheItem.ProviderId, learnerRequest);
+        var response = await learnerRecordsService.GetLearnerDetailsForPage(cacheItem, source.Page);
 
         var filterModel = new MultipleLearnerRecordsFilterModel()
         {
