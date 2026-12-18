@@ -5,7 +5,7 @@ using SFA.DAS.ProviderCommitments.Web.Models.Cohort;
 using SFA.DAS.ProviderCommitments.Web.Services;
 using SFA.DAS.ProviderCommitments.Web.Services.Cache;
 
-namespace SFA.DAS.ProviderCommitments.Web.UnitTests.Mappers.Learners;
+namespace SFA.DAS.ProviderCommitments.Web.UnitTests.Services;
 
 [TestFixture]
 public class SelectMultipleLearnerRecordsServiceTests
