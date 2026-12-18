@@ -21,7 +21,7 @@ public class SecurityHeadersExtensionsTests
 
         ((int)response.StatusCode).Should().Be(statusCode);
         response.Headers.GetValues("Strict-Transport-Security").Should().Equal("max-age=31536000; includeSubDomains");
-        response.Headers.GetValues("X-Frame-Options").Should().Equal("DENY");
+        response.Headers.GetValues("X-Frame-Options").Should().ContainSingle().Which.Should().BeEquivalentTo("DENY");
         response.Headers.GetValues("X-Content-Type-Options").Should().Equal("nosniff");
         response.Headers.GetValues("Referrer-Policy").Should().Equal("no-referrer");
         response.Headers.GetValues("Permissions-Policy").Should().Equal("camera=(), microphone=(), geolocation=()");

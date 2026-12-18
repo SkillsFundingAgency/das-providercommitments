@@ -33,12 +33,12 @@ public static class SecurityHeadersExtensions
             .FrameSources(s => s.Self().CustomSources("https://www.googletagmanager.com", "https://*.zendesk.com",
                 "https://*.zdassets.com", "https://*.rcrsv.io")));
 
+        app.UseXfo(options => options.Deny());
         app.UseXContentTypeOptions();
         app.UseReferrerPolicy(options => options.NoReferrer());
 
         return app.Use((context, next) =>
         {
-            context.Response.Headers.XFrameOptions = "DENY";
             context.Response.Headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()";
             return next(context);
         });
