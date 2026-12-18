@@ -43,6 +43,7 @@ public static class ApplicationServiceRegistrations
         
         services.AddTransient<ISelectDeliveryModelMapperHelper, SelectDeliveryModelMapperHelper>();
         services.AddTransient<ISelectCourseViewModelMapperHelper, SelectCourseViewModelMapperHelper>();
+        services.AddTransient<ISelectMultipleLearnerRecordsService, SelectMultipleLearnerRecordsService>();
         
         services.AddSingleton(typeof(Interfaces.ICookieStorageService<>), typeof(Infrastructure.CookieService.CookieStorageService<>));
 

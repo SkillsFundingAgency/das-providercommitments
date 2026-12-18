@@ -3,6 +3,7 @@ using SFA.DAS.ProviderCommitments.Infrastructure.OuterApi.Requests.Ilr;
 using SFA.DAS.ProviderCommitments.Interfaces;
 using SFA.DAS.ProviderCommitments.Web.Mappers.Learners;
 using SFA.DAS.ProviderCommitments.Web.Models.Cohort;
+using SFA.DAS.ProviderCommitments.Web.Services;
 using SFA.DAS.ProviderCommitments.Web.Services.Cache;
 
 namespace SFA.DAS.ProviderCommitments.Web.UnitTests.Mappers.Learners;
@@ -11,7 +12,7 @@ namespace SFA.DAS.ProviderCommitments.Web.UnitTests.Mappers.Learners;
 public class SelectMultipleLearnerRecordsAddAllRequestMapperTests
 {
     private Mock<ICacheStorageService> _cacheStorage;
-    private Mock<IOuterApiService> _outerApiService;
+    private Mock<ISelectMultipleLearnerRecordsService> _learnerRecordsService;
     private SelectMultipleLearnerRecordsAddAllRequestMapper _mapper;
 
     private SelectMultipleLearnerRecordsAddAllRequest _source;
@@ -47,17 +48,16 @@ public class SelectMultipleLearnerRecordsAddAllRequestMapperTests
             .Setup(x => x.SaveToCache(_cacheItem.Key.ToString(), _cacheItem, 1))
             .Returns(Task.CompletedTask);
 
-        _outerApiService = new Mock<IOuterApiService>();
-        _outerApiService
-            .Setup(x => x.GetLearnerDetailsForProvider(_cacheItem.ProviderId,
-                It.Is<SelectLearnersRequest>(t => t.Page == _source.Page)))
+        _learnerRecordsService = new Mock<ISelectMultipleLearnerRecordsService>();
+        _learnerRecordsService
+            .Setup(x => x.GetLearnerDetailsForPage(_cacheItem, _source.Page))
             .ReturnsAsync(_apiResponse);
 
-        _mapper = new SelectMultipleLearnerRecordsAddAllRequestMapper(_cacheStorage.Object, _outerApiService.Object);
+        _mapper = new SelectMultipleLearnerRecordsAddAllRequestMapper(_cacheStorage.Object, _learnerRecordsService.Object);
     }
 
     [Test]
-    public async Task Map_WhenNoLearnersAreSelected_AddsAllPageLearners_SavesToCache_AndReturnsRequest()
+    public async Task Map_WhenNoLearnersAreSelected_AddsAllPageLearners_SavesToCache_AndReturnsRequestForPage1()
     {
         var result = await _mapper.Map(_source);
 
@@ -69,7 +69,7 @@ public class SelectMultipleLearnerRecordsAddAllRequestMapperTests
 
         result.ProviderId.Should().Be(_cacheItem.ProviderId);
         result.CacheKey.Should().Be(_source.CacheKey);
-        result.Page.Should().Be(_source.Page);
+        result.Page.Should().Be(1);
     }
 
     [Test]
@@ -101,6 +101,16 @@ public class SelectMultipleLearnerRecordsAddAllRequestMapperTests
 
         _cacheStorage.Verify(x =>
             x.RetrieveFromCache<SelectMultipleLearnerRecordsCacheItem>(_source.CacheKey.Value),
+            Times.Once);
+    }
+
+    [Test]
+    public async Task Map_CallsGetLearnerDetailsForPageWithCacheItemAndSourcePage()
+    {
+        await _mapper.Map(_source);
+
+        _learnerRecordsService.Verify(x =>
+            x.GetLearnerDetailsForPage(_cacheItem, _source.Page),
             Times.Once);
     }
 }
