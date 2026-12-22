@@ -21,7 +21,8 @@ public class SelectMultipleLearnerRecordsService(IOuterApiService client) : ISel
             CourseCode = cacheItem.CourseCode,
             ExcludeUlns = cacheItem.SelectedLearners.Select(x => x.Uln).ToList(),
             LearningType = cacheItem.LearningType,
-            AgreementId = cacheItem.OnlyShowLearnersLinkedToEmployer ? cacheItem.EmployerAccountLegalEntityPublicHashedId : ""
+            AgreementId = cacheItem.OnlyShowLearnersLinkedToEmployer ? cacheItem.EmployerAccountLegalEntityPublicHashedId : "",
+            IsFundsTransfer = cacheItem.TransferSenderAccountId.HasValue
         };
 
         return await client.GetLearnerDetailsForProvider(cacheItem.ProviderId, learnerRequest);

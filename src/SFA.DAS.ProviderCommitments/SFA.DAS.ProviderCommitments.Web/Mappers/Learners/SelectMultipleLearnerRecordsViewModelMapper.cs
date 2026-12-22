@@ -46,10 +46,12 @@ public class SelectMultipleLearnerRecordsViewModelMapper(IOuterApiService client
             OnlyShowLearnersLinkedToEmployer = cacheItem.OnlyShowLearnersLinkedToEmployer
         };
 
+        var isFundsTransfer = cacheItem.TransferSenderAccountId.HasValue;
+        var limit = Math.Max(0, 100 - cacheItem.LearnersInCohortCount);
         var maxSelectableLearners = cacheItem.LevyStatus switch
         {
-            ApprenticeshipEmployerType.Levy => 100,
-            ApprenticeshipEmployerType.NonLevy => await GetRemainingReservationsCount(cacheItem.AccountId),
+            ApprenticeshipEmployerType.Levy => limit,
+            ApprenticeshipEmployerType.NonLevy => isFundsTransfer ? limit : await GetRemainingReservationsCount(cacheItem.AccountId),
             _ => 0
         };
 
@@ -66,7 +68,8 @@ public class SelectMultipleLearnerRecordsViewModelMapper(IOuterApiService client
             FilterModel = filterModel,
             FutureMonths = response.FutureMonths,
             LevyStatus = cacheItem.LevyStatus,
-            MaxSelectableLearners = maxSelectableLearners
+            MaxSelectableLearners = maxSelectableLearners,
+            IsFundsTransfer = isFundsTransfer
         };
 
         ValidationResult validationResult = await validator.ValidateAsync(model);
