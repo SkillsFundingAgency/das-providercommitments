@@ -46,7 +46,7 @@
             </div>
         </details>
 
-        @if (Model.LevyStatus == ApprenticeshipEmployerType.NonLevy)
+        @if (Model.LevyStatus == ApprenticeshipEmployerType.NonLevy && !Model.IsFundsTransfer)
         {
             <p class="govuk-body">
                 You will not see learners with non-levy employers that have a future start date outside of the @Model.FutureMonths month reservation window.
@@ -59,10 +59,10 @@
     <div class="govuk-grid-column-full">
         <h3 class="govuk-heading-m">@Model.SelectedLearnersTitle</h3>
         @Html.ValidationMessageFor(m => m.SelectedLearners, null, new { @class = "govuk-error-message", id = "error-message-" + Html.IdFor(m => m.SelectedLearners) })
-        @if (Model.LevyStatus == ApprenticeshipEmployerType.Levy)
+        @if (Model.LevyStatus == ApprenticeshipEmployerType.Levy || Model.IsFundsTransfer)
         {
             <p class="govuk-body">
-                You can select up to 100 learners
+                You can select up to @Model.MaxSelectableLearners learners
             </p>
         }
         else if (Model.LevyStatus == ApprenticeshipEmployerType.NonLevy)
@@ -364,6 +364,12 @@
 }
 
 @section breadcrumb {
-
-    <a id="back-link" class="govuk-back-link" href=@Url.Action("SelectEmployer", "Cohort", new { @Model.ProviderId, UseLearnerData = true, IsMultiSelectJourney = true })>Back</a>
+    @if (string.IsNullOrWhiteSpace(Model.CohortReference))
+    {
+        <a id="back-link" class="govuk-back-link" href=@Url.Action("SelectEmployer", "Cohort", new { @Model.ProviderId, UseLearnerData = true, IsMultiSelectJourney = true })>Back</a>
+    }
+    else
+    {
+        <a id="back-link" class="govuk-back-link" href=@Url.Action("Details", "Cohort", new { Model.ProviderId, Model.CohortReference })>Back</a>
+    }
 }
