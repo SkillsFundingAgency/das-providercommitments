@@ -99,6 +99,15 @@ public class LearnerController(IModelMapper modelMapper) : Controller
     }
 
     [HttpGet]
+    [Route("add/learners/select-multiple-add-all", Name = RouteNames.SelectMultipleLearnerRecordsAddAll)]
+    [Authorize(Policy = nameof(PolicyNames.HasContributorOrAbovePermission))]
+    public async Task<IActionResult> SelectMultipleLearnerRecordsAddAll(SelectMultipleLearnerRecordsAddAllRequest request)
+    {
+        var redirectRequest = await modelMapper.Map<SelectMultipleLearnerRecordsRequest>(request);
+        return RedirectToAction("SelectMultipleLearnerRecords", redirectRequest);
+    }
+
+    [HttpGet]
     [Route("add/learners/select-multiple-remove", Name = RouteNames.SelectMultipleLearnerRecordsRemove)]
     [Authorize(Policy = nameof(PolicyNames.HasContributorOrAbovePermission))]
     public async Task<IActionResult> SelectMultipleLearnerRecordsRemove(SelectMultipleLearnerRecordsRemoveRequest request)

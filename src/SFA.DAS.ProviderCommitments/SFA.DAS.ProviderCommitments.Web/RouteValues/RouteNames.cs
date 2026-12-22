@@ -62,6 +62,7 @@ public static class RouteNames
     public const string SelectMultipleLearnerRecordsSort = "select-multiple-ilr-sort";
     public const string SelectMultipleLearnerRecordsAdd = "select-multiple-ilr-add";
     public const string SelectMultipleLearnerRecordsAddToExistingCohort = "select-multiple-ilr-add-to-existing-cohort";
+    public const string SelectMultipleLearnerRecordsAddAll = "select-multiple-ilr-add-all";
     public const string SelectMultipleLearnerRecordsRemove = "select-multiple-ilr-remove";
     public const string SelectMultipleLearnerRecordsRemoveAll = "select-multiple-ilr-remove-all";
     public const string SelectMultipleChangeEmployer = "change-employer";
