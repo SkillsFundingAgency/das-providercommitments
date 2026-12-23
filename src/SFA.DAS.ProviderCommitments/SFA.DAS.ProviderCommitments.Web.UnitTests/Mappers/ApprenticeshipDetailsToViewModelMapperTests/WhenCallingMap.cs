@@ -132,13 +132,27 @@ public class WhenCallingMap
         ApprenticeshipDetailsToViewModelMapper mapper)
     {
         // Arrange
-        var alertStrings = source.Alerts.Select(x => x.ToAlertDisplayText());
+        var alertStrings = source.Alerts
+            .Where(x => x != Alerts.IlrChangesPending)
+            .Select(x => x.ToAlertDisplayText());
 
         // Act
         var result = await mapper.Map(source);
 
         // Assert
         result.Alerts.Should().BeEquivalentTo(alertStrings);
+    }
+
+    [Test, MoqAutoData]
+    public async Task Then_DoesNotMap_IlrChangesPending_Alert(
+        GetApprenticeshipsResponse.ApprenticeshipDetailsResponse source,
+        ApprenticeshipDetailsToViewModelMapper mapper)
+    {
+        source.Alerts = [Alerts.IlrChangesPending];
+
+        var result = await mapper.Map(source);
+
+        result.Alerts.Should().BeEmpty();
     }
 
     [Test, MoqAutoData]

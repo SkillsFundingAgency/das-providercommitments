@@ -1,10 +1,8 @@
 ﻿using FluentValidation;
 using FluentValidation.Results;
 using Microsoft.AspNetCore.Mvc.Rendering;
-using SFA.DAS.CommitmentsV2.Api.Client;
 using SFA.DAS.CommitmentsV2.Shared.Interfaces;
 using SFA.DAS.Common.Domain.Types;
-using SFA.DAS.Encoding;
 using SFA.DAS.ProviderCommitments.Infrastructure.OuterApi.Requests.Ilr;
 using SFA.DAS.ProviderCommitments.Interfaces;
 using SFA.DAS.ProviderCommitments.Web.Models.Cohort;
@@ -32,7 +30,9 @@ public class SelectMultipleLearnerRecordsViewModelMapper(IOuterApiService client
             StartYear = int.Parse(cacheItem.StartYear),
             CourseCode = cacheItem.CourseCode,
             ExcludeUlns = cacheItem.SelectedLearners.Select(x => x.Uln).ToList(),
-            LearningType = cacheItem.LearningType
+            LearningType = cacheItem.LearningType,
+            AgreementId = cacheItem.OnlyShowLearnersLinkedToEmployer ? cacheItem.EmployerAccountLegalEntityPublicHashedId : "",
+            IsFundsTransfer = cacheItem.TransferSenderAccountId.HasValue
         };
 
         var response = await client.GetLearnerDetailsForProvider(cacheItem.ProviderId, learnerRequest);
@@ -58,13 +58,16 @@ public class SelectMultipleLearnerRecordsViewModelMapper(IOuterApiService client
                     Text = m.TrainingName,
                     Value = m.TrainingCode
                 })],
-            LearningType = cacheItem.LearningType
+            LearningType = cacheItem.LearningType,
+            OnlyShowLearnersLinkedToEmployer = cacheItem.OnlyShowLearnersLinkedToEmployer
         };
 
+        var isFundsTransfer = cacheItem.TransferSenderAccountId.HasValue;
+        var limit = Math.Max(0, 100 - cacheItem.LearnersInCohortCount);
         var maxSelectableLearners = cacheItem.LevyStatus switch
         {
-            ApprenticeshipEmployerType.Levy => 100,
-            ApprenticeshipEmployerType.NonLevy => await GetRemainingReservationsCount(cacheItem.AccountId),
+            ApprenticeshipEmployerType.Levy => limit,
+            ApprenticeshipEmployerType.NonLevy => isFundsTransfer ? limit : await GetRemainingReservationsCount(cacheItem.AccountId),
             _ => 0
         };
 
@@ -81,7 +84,8 @@ public class SelectMultipleLearnerRecordsViewModelMapper(IOuterApiService client
             FilterModel = filterModel,
             FutureMonths = response.FutureMonths,
             LevyStatus = cacheItem.LevyStatus,
-            MaxSelectableLearners = maxSelectableLearners
+            MaxSelectableLearners = maxSelectableLearners,
+            IsFundsTransfer = isFundsTransfer
         };
 
         ValidationResult validationResult = await validator.ValidateAsync(model);

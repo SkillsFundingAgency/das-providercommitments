@@ -1,8 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using FluentAssertions.Execution;
-using SFA.DAS.Apprenticeships.Types;
 using SFA.DAS.CommitmentsV2.Api.Client;
 using SFA.DAS.CommitmentsV2.Api.Types.Responses;
 using SFA.DAS.CommitmentsV2.Types;
@@ -26,6 +24,20 @@ public class DetailsViewModelMapperTests
     public void Arrange()
     {
         _fixture = new DetailsViewModelMapperFixture();
+    }
+
+    [Test]
+    public async Task ApprenticeshipUnitVersionIsDisplayedWithoutStandardVersionOptions()
+    {
+        _fixture.ApiResponse.Apprenticeship.LearningType = SFA.DAS.Common.Domain.Types.LearningType.ApprenticeshipUnit;
+        _fixture.ApiResponse.Apprenticeship.StandardUId = "AU0001_1.0";
+        _fixture.ApiResponse.Apprenticeship.Version = "1.0";
+
+        await _fixture.Map();
+
+        _fixture.Result.Version.Should().Be("1.0");
+        _fixture.Result.HasOptions.Should().BeFalse();
+        _fixture.Result.ShowChangeVersionLink.Should().BeFalse();
     }
 
     [Test]
@@ -710,6 +722,53 @@ public class DetailsViewModelMapperTests
         _fixture.ApiResponse.Apprenticeship.HasUnacknowledgedDeclinedChanges = true;
         await _fixture.Map();
         _fixture.Result.HasUnacknowledgedDeclinedChanges.Should().BeTrue();
+    }
+
+    [TestCase(1, HiringPaymentStatus.PreEmploymentVerificationInProgress)]
+    [TestCase(2, HiringPaymentStatus.PassedPreEmploymentCheck)]
+    [TestCase(3, HiringPaymentStatus.FailedPreEmploymentCheck)]
+    [TestCase(4, HiringPaymentStatus.EligibleForFirstPayment)]
+    [TestCase(5, HiringPaymentStatus.IneligibleForFirstPayment)]
+    [TestCase(6, HiringPaymentStatus.EligibleForSecondPayment)]
+    [TestCase(7, HiringPaymentStatus.IneligibleForSecondPayment)]
+    [TestCase(8, HiringPaymentStatus.PreEmploymentVerificationFailed)]
+    [TestCase(9, HiringPaymentStatus.FirstInstalmentEmploymentVerificationFailed)]
+    [TestCase(10, HiringPaymentStatus.SecondInstalmentEmploymentVerificationFailed)]
+    [TestCase(11, HiringPaymentStatus.CheckingEligibilityForSecondPayment)]
+    public async Task ThenHiringPaymentStatusIsMappedCorrectly(int apiStatus, HiringPaymentStatus expected)
+    {
+        _fixture.ApiResponse.Apprenticeship.HiringPaymentStatus = apiStatus;
+        await _fixture.Map();
+
+        _fixture.Result.HiringPaymentStatus.Should().Be(expected);
+    }
+
+    [Test]
+    public async Task ThenHiringPaymentStatusIsNull_WhenNotPresent()
+    {
+        _fixture.ApiResponse.Apprenticeship.HiringPaymentStatus = null;
+        await _fixture.Map();
+
+        _fixture.Result.HiringPaymentStatus.Should().BeNull();
+    }
+
+    [TestCase(1, "Checking apprentice is a new employee")]
+    [TestCase(2, "Checking apprentice is a new employee")]
+    [TestCase(3, "Not eligible: not a new employee")]
+    [TestCase(4, "Eligible for first payment")]
+    [TestCase(5, "Not eligible: not employed")]
+    [TestCase(6, "Eligible for second payment")]
+    [TestCase(7, "Not eligible for second payment: not employed")]
+    [TestCase(8, "Could not complete pre-employment checks:")]
+    [TestCase(9, "Could not complete employment checks:")]
+    [TestCase(10, "Could not complete employment checks:")]
+    [TestCase(11, "Checking eligibility for second payment")]
+    public async Task ThenHiringPaymentStatusDescriptionIsMappedCorrectly(int apiStatus, string expected)
+    {
+        _fixture.ApiResponse.Apprenticeship.HiringPaymentStatus = apiStatus;
+        await _fixture.Map();
+
+        _fixture.Result.HiringPaymentStatusDescription.Should().Be(expected);
     }
 
     [Test]
